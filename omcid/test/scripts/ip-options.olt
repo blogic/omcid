@@ -1,0 +1,15 @@
+# The IP options of the IP host config data are a bit map of four bits;
+# the bits 0x10 to 0x80 are reserved (ITU-T G.988 clause 9.4.1). A Set
+# with a reserved bit answers result 9 with the attribute in the
+# execution mask and keeps the stored options.
+set 134 1 0x8000 0f
+expect result 0
+set 134 1 0x8000 10
+expect result 9
+expect attr 8000
+set 134 1 0x8000 81
+expect result 9
+get 134 1 0x8000
+expect attr 0f
+set 134 1 0x8000 00
+expect result 0

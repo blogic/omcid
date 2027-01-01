@@ -1,0 +1,44 @@
+# The traffic management pointer for upstream of a GEM port network CTP
+# names the priority queue that serves the port (ITU-T G.988 clause 9.2.3).
+# A pointer that names no priority queue is a null pointer (clause 9): the
+# ONU takes it. A downstream queue serves no upstream port.
+#
+# A create with a pointer to a downstream queue answers result 3 with
+# attribute 4 in the execution mask and leaves no instance.
+rx 7001440a010c0001 0400800003000100000000000000000000000000000000000000000000000000 00000028
+tx 7001240a010c0001 0310000000000000000000000000000000000000000000000000000000000000 00000028
+get 268 1 0x8000
+expect result 5
+
+# The null pointers 0 and 0xffff and a pointer to a queue that does not
+# exist are taken.
+create 268 1 0400 8000 03 0000 0000 0000 0000 00
+expect result 0
+create 268 2 0401 8000 01 ffff 0000 0000 0000 00
+expect result 0
+create 268 3 0402 8000 03 9000 0000 0000 0000 00
+expect result 0
+get 268 3 0x1000
+expect attr 9000
+
+# A Set of a pointer to a downstream queue answers result 9 and keeps the
+# pointer.
+set 268 3 0x1000 0001
+expect result 9
+expect attr 1000
+get 268 3 0x1000
+expect attr 9000
+set 268 3 0x1000 8006
+expect result 0
+
+# So does a Set of the direction that makes a port with a downstream queue
+# carry upstream traffic. The direction and a queue in one Set are legal.
+create 268 4 0403 8000 02 0001 0000 0000 0000 00
+expect result 0
+set 268 4 0x2000 03
+expect result 9
+expect attr 2000
+get 268 4 0x2000
+expect attr 02
+set 268 4 0x3000 03 8005
+expect result 0

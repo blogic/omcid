@@ -1,0 +1,34 @@
+# The encryption state of a GEM port network CTP (attribute 8, mask 0x0100)
+# is what the kernel reports for its port, whatever the key ring says.
+
+# CTP 1: port 2306, key ring 1
+create 268 1 0902 8001 03 8000 0000 0000 0000 01
+expect result 0
+encrypted 2306 0
+get 268 1 0x0100
+expect result 0
+expect attr 00
+encrypted 2306 1
+get 268 1 0x0100
+expect result 0
+expect attr 01
+
+# CTP 2: port 2307, key ring 0; the kernel reports another port only
+create 268 2 0903 8001 03 8000 0000 0000 0000 00
+expect result 0
+get 268 2 0x0100
+expect result 0
+expect attr 00
+encrypted 2307 1
+get 268 2 0x0100
+expect result 0
+expect attr 01
+
+# a kernel that reports no state: the key ring decides
+encrypted off
+get 268 1 0x0100
+expect result 0
+expect attr 01
+get 268 2 0x0100
+expect result 0
+expect attr 00

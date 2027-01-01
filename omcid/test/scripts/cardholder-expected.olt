@@ -1,0 +1,30 @@
+# The equipment of an integrated ONU is fixed. It denies a change of the
+# expected plug-in unit type (attribute 2), the expected port count (3) and
+# the expected equipment ID (4) of a cardholder, ITU-T G.988 clause
+# I.2.6.2: result 9 with the attribute in the execution mask. A Set of the
+# value that the attribute holds answers result 0.
+get 5 0x0101 0x6000
+expect attr 2f 00
+set 5 0x0101 0x4000 18
+expect result 9
+expect attr 4000
+set 5 0x0101 0x4000 00
+expect result 9
+set 5 0x0101 0x2000 04
+expect result 9
+expect attr 2000
+set 5 0x0101 0x1000 4142432020202020202020202020202020202020
+expect result 9
+expect attr 1000
+get 5 0x0101 0x7000
+expect attr 2f 00 2020202020202020202020202020202020202020
+
+set 5 0x0101 0x7000 2f 00 2020202020202020202020202020202020202020
+expect result 0
+
+# A change beside a legal ARC value: the ARC is written, the type is not.
+set 5 0x0101 0x4100 30 01
+expect result 9
+expect attr 4000
+get 5 0x0101 0x4100
+expect attr 2f 01

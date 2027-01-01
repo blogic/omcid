@@ -1,0 +1,44 @@
+# The encryption state of a GEM port network CTP (attribute 8, mask
+# 0x0100) follows its encryption key ring (attribute 10, mask 0x0040):
+# the security mode of the ONU2-G, AES-128, for a unicast key ring and
+# for the broadcast key ring; 0 for no encryption.
+
+# GEM port network CTP 1: port 2306, T-CONT 0x8001, bidirectional, key ring 1
+create 268 1 0902 8001 03 8000 0000 0000 0000 01
+expect result 0
+get 268 1 0x0100
+expect result 0
+expect attr 01
+
+# key ring 3, unicast of the downstream only
+create 268 2 0903 8001 03 8000 0000 0000 0000 03
+expect result 0
+get 268 2 0x0100
+expect result 0
+expect attr 01
+
+# key ring 0, no encryption
+create 268 3 0904 8001 03 8000 0000 0000 0000 00
+expect result 0
+get 268 3 0x0100
+expect result 0
+expect attr 00
+
+# key ring 2, broadcast
+create 268 4 0905 8001 03 8000 0000 0000 0000 02
+expect result 0
+get 268 4 0x0100
+expect result 0
+expect attr 01
+
+# the OLT turns the encryption of CTP 1 off and on again
+set 268 1 0x0040 00
+expect result 0
+get 268 1 0x0100
+expect result 0
+expect attr 00
+set 268 1 0x0040 01
+expect result 0
+get 268 1 0x0140
+expect result 0
+expect attr 0101

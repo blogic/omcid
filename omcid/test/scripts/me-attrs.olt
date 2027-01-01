@@ -1,0 +1,54 @@
+# Attribute numbers of two classes of ITU-T G.988 clause 9.
+#
+# ONU3-G, clause 9.1.15: attribute 6 is the status snapshot record table,
+# attribute 7 the snap action, attribute 10 Enhanced mode.
+
+rx 7001490a01b90000 0040000000000000000000000000000000000000000000000000000000000000 00000028
+tx 7001290a01b90000 0000400000000000000000000000000000000000000000000000000000000000 00000028
+
+get 441 0 0x0400
+expect result 0
+expect attr 00000000
+
+set 441 0 0x0200 01
+expect result 0
+
+# ONU dynamic power management control, clause 9.1.14: an ONU that
+# supports a power conservation mode creates it. This ONU supports none,
+# so the class is not served: a Get and a Set answer result 4, unknown
+# ME.
+
+get 336 0 0x8000
+expect result 4
+set 336 0 0x4000 01
+expect result 4
+
+# ONU3-G attribute 9, the reset action, is write-only. A Get of it fails
+# with result 1001 and its bit in the attribute execution mask
+# (ITU-T G.988 Table A.1.1-1). A readable attribute in the same Get
+# still goes out.
+
+get 441 0 0x0080
+expect result 9
+expect attr .................................................. 00000080
+
+get 441 0 0x00c0
+expect result 9
+expect attr 00................................................ 00000080
+
+# Cardholder, clause 9.1.5: the ONU has no protection cardholder, so
+# attribute 7, invoke protection switch, is not supported. A Set answers
+# result 9 with its bit in the optional-attribute mask and a Get does not
+# return it. A Set that changes the expected type answers result 9 with
+# its bit in the execution mask (clause I.2.6.2).
+
+rx 7003480a00050180 0200010000000000000000000000000000000000000000000000000000000000 00000028
+tx 7003280a00050180 0902000000000000000000000000000000000000000000000000000000000000 00000028
+
+get 5 0x0180 0x0200
+expect result 9
+expect attr .................................................. 02000000
+
+set 5 0x0180 0x4000 00
+expect result 9
+expect attr 4000

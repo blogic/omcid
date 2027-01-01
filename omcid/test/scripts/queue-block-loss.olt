@@ -1,0 +1,16 @@
+# The ONU counts no discarded bytes for each priority queue, so it never
+# declares the block loss alarm. Attribute 4, the reset interval of the
+# counter, and attribute 5, the threshold of that alarm, are optional and
+# not supported (ITU-T G.988 clause 9.2.10): a Set answers result 9 with
+# the bit in the optional-attribute mask, a Get answers result 9 and does
+# not return the attribute.
+rx 7001480a01158007 0800001000000000000000000000000000000000000000000000000000000000 00000028
+tx 7001280a01158007 0908000000000000000000000000000000000000000000000000000000000000 00000028
+get 277 0x8007 0x0800
+expect result 9
+expect attr .................................................. 08000000
+set 277 0x8007 0x1000 0064
+expect result 9
+get 277 0x8007 0x1000
+expect result 9
+expect attr .................................................. 10000000

@@ -1,0 +1,94 @@
+# The MAC bridge port filter table data (ME 49, ITU-T G.988 clause 9.3.6)
+# holds forward rows or filter rows, not both. A row of the other kind
+# beside the rows of other keys answers result 9 with attribute 1 in the
+# execution mask and leaves the table as it was. A row that replaces the
+# only row of the table, a delete and a clear take.
+# A row: entry number, flags (bits 7 and 6 the operation, 0x40 write,
+# 0x00 delete, 0x80 clear; bit 0 filter; bit 1 source address), MAC.
+create 45 1 00 01 00 8000 1400 0200 0f00 00 00 0000012c
+expect result 0
+create 47 0x0101 0001 01 01 0101 00 0000 0000 0000 0000
+expect result 0
+
+set 49 0x0101 0x8000 00 41 001122334455
+expect result 0
+set 49 0x0101 0x8000 01 43 00112233445a
+expect result 0
+set 49 0x0101 0x8000 02 40 00112233445b
+expect result 9
+expect attr 8000
+get 49 0x0101 0x8000
+expect attr 00000010
+
+set 49 0x0101 0x8000 01 00 000000000000
+expect result 0
+set 49 0x0101 0x8000 00 40 001122334455
+expect result 0
+set 49 0x0101 0x8000 01 41 00112233445a
+expect result 9
+expect attr 8000
+set 49 0x0101 0x8000 01 40 00112233445a
+expect result 0
+get 49 0x0101 0x8000
+expect attr 00000010
+
+set 49 0x0101 0x8000 00 80 000000000000
+expect result 0
+get 49 0x0101 0x8000
+expect attr 00000000
+set 49 0x0101 0x8000 00 41 001122334455
+expect result 0
+
+# The table holds 17 rows, the most that the bridge applies to a port. A
+# write of a further row answers result 9 with attribute 1 in the execution
+# mask and leaves the 17 rows (17 rows of 8 bytes are 0x88 bytes). A row
+# that replaces one, and a write after a delete, take.
+set 49 0x0101 0x8000 00 80 000000000000
+expect result 0
+set 49 0x0101 0x8000 00 41 001122334400
+expect result 0
+set 49 0x0101 0x8000 01 41 001122334401
+expect result 0
+set 49 0x0101 0x8000 02 41 001122334402
+expect result 0
+set 49 0x0101 0x8000 03 41 001122334403
+expect result 0
+set 49 0x0101 0x8000 04 41 001122334404
+expect result 0
+set 49 0x0101 0x8000 05 41 001122334405
+expect result 0
+set 49 0x0101 0x8000 06 41 001122334406
+expect result 0
+set 49 0x0101 0x8000 07 41 001122334407
+expect result 0
+set 49 0x0101 0x8000 08 41 001122334408
+expect result 0
+set 49 0x0101 0x8000 09 41 001122334409
+expect result 0
+set 49 0x0101 0x8000 0a 41 00112233440a
+expect result 0
+set 49 0x0101 0x8000 0b 41 00112233440b
+expect result 0
+set 49 0x0101 0x8000 0c 41 00112233440c
+expect result 0
+set 49 0x0101 0x8000 0d 41 00112233440d
+expect result 0
+set 49 0x0101 0x8000 0e 41 00112233440e
+expect result 0
+set 49 0x0101 0x8000 0f 41 00112233440f
+expect result 0
+set 49 0x0101 0x8000 10 41 001122334410
+expect result 0
+set 49 0x0101 0x8000 11 41 001122334411
+expect result 9
+expect attr 8000
+get 49 0x0101 0x8000
+expect attr 00000088
+set 49 0x0101 0x8000 10 41 001122334420
+expect result 0
+set 49 0x0101 0x8000 03 00 000000000000
+expect result 0
+set 49 0x0101 0x8000 11 41 001122334411
+expect result 0
+get 49 0x0101 0x8000
+expect attr 00000088

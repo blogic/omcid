@@ -1,0 +1,52 @@
+# ITU-T G.988 reserves instance numbers of classes that the OLT creates.
+# A create of a reserved instance answers result 3, parameter error, with
+# an empty execution mask, and leaves no instance.
+#
+# Network address, clause 9.12.3: the OLT uses 0x8000 to 0xfffe.
+rx 7001440a00897fff 0000000000000000000000000000000000000000000000000000000000000000 00000028
+tx 7001240a00897fff 0300000000000000000000000000000000000000000000000000000000000000 00000028
+get 137 0x7fff 0x8000
+expect result 5
+create 137 0xffff 0000 0000
+expect result 3
+create 137 0x8000 0000 0000
+expect result 0
+create 137 0xfffe 0000 0000
+expect result 0
+
+# Authentication security method, clause 9.12.4: 0xffff is reserved.
+create 148 0xffff 00
+expect result 3
+create 148 0 00
+expect result 0
+
+# Large string, clause 9.12.5: 0xffff is reserved.
+create 157 0xffff
+expect result 3
+create 157 0
+expect result 0
+create 157 0xfffe
+expect result 0
+
+# Multicast GEM interworking termination point, clause 9.2.5: 0xffff is
+# reserved.
+create 281 0xffff 0000 00 0000 0000 0000
+expect result 3
+create 281 0 0000 00 0000 0000 0000
+expect result 0
+
+# Octet string, clause 9.12.11: 0 and 0xffff are reserved.
+create 307 0 0000
+expect result 3
+create 307 0xffff 0000
+expect result 3
+create 307 1 0000
+expect result 0
+
+# Multicast operations profile, clause 9.3.27: 0 and 0xffff are reserved.
+create 309 0 03 00 01 0000 00 00000000 00 00000000 00000000 00000000 000000
+expect result 3
+create 309 0xffff 03 00 01 0000 00 00000000 00 00000000 00000000 00000000 000000
+expect result 3
+create 309 1 03 00 01 0000 00 00000000 00 00000000 00000000 00000000 000000
+expect result 0

@@ -1,0 +1,35 @@
+# The association type of an extended VLAN tagging operation (ITU-T G.988
+# clause 9.3.13) names the class of the ME that the operation belongs to.
+# 8 is reserved, and so is every value above 12. 4, 7, 9, 11 and 12 name
+# termination points that the ONU does not have.
+#
+# A create with one of them answers result 3 with attribute 1 in the
+# execution mask and leaves no instance.
+rx 7001440a00ab0102 0801010000000000000000000000000000000000000000000000000000000000 00000028
+tx 7001240a00ab0102 0380000000000000000000000000000000000000000000000000000000000000 00000028
+get 171 0x0102 0x8000
+expect result 5
+create 171 0x0102 04 0101 00
+expect result 3
+create 171 0x0102 07 0101 00
+expect result 3
+create 171 0x0102 0d 0101 00
+expect result 3
+
+# The OLT can create the ME that the operation points to later.
+create 171 0x0102 0a 0999 00
+expect result 0
+create 171 0x0103 00 0999 00
+expect result 0
+
+# A Set of one answers result 9 and keeps the stored type.
+set 171 0x0102 0x8000 08
+expect result 9
+expect attr 8000
+set 171 0x0102 0x8000 0b
+expect result 9
+expect attr 8000
+get 171 0x0102 0x8000
+expect attr 0a
+set 171 0x0102 0x8000 05
+expect result 0

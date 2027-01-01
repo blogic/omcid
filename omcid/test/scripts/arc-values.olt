@@ -1,0 +1,28 @@
+# The ARC attribute is 0 (disabled) or 1 (enabled), ITU-T G.988 clause
+# A.1.4.3: cardholder attribute 8 (clause 9.1.5), PPTP Ethernet UNI
+# attribute 12 (clause 9.5.1), ANI-G attribute 8 (clause 9.2.1). Another
+# value answers result 9 with the attribute in the execution mask, and the
+# stored value stays.
+set 5 0x0101 0x0100 02
+expect result 9
+expect attr 0100
+get 5 0x0101 0x0100
+expect attr 00
+set 5 0x0101 0x0100 01
+expect result 0
+
+set 11 0x0101 0x0010 ff
+expect result 9
+expect attr 0010
+set 11 0x0101 0x0010 01
+expect result 0
+get 11 0x0101 0x0010
+expect attr 01
+
+set 263 0x8001 0x0100 02
+expect result 9
+expect attr 0100
+set 263 0x8001 0x0100 01
+expect result 0
+set 263 0x8001 0x0100 00
+expect result 0

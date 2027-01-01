@@ -1,0 +1,17 @@
+# The encryption state of a GEM port network CTP on a G-PON ONU. The OLT
+# turns the encryption of the port on by PLOAM, whatever the key ring says.
+
+create 268 1 0105 8000 03 8007 0000 0000 0000 03
+expect result 0
+# the kernel reports no state: the key ring decides
+get 268 1 0x0140
+expect result 0
+expect attr 0103
+encrypted 261 1
+get 268 1 0x0140
+expect result 0
+expect attr 0103
+encrypted 261 0
+get 268 1 0x0140
+expect result 0
+expect attr 0003

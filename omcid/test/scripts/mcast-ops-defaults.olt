@@ -1,0 +1,12 @@
+# The OLT does not set the last member query interval of the multicast
+# operations profile on create. Its default is 1 second, 10 in the unit of
+# the attribute (ITU-T G.988 clause 9.3.27).
+create 309 1 03 00 01 0000 00 00000000 00 00000000 00000000 00000000 000000
+expect result 0
+get 309 1 0x0004
+expect attr 0000000a
+
+set 309 1 0x0004 00000014
+expect result 0
+get 309 1 0x0004
+expect attr 00000014

@@ -1,0 +1,44 @@
+# The MAC bridge service profile has ranges for its timers, ITU-T G.988
+# clause 9.3.1: max age 0x0600 to 0x2800, hello time 0x0100 to 0x0a00,
+# forward delay 0x0400 to 0x1e00, in units of 1/256 s, and the dynamic
+# filtering ageing time 10 to 1000000 s. The ageing time 0 selects the
+# internal default of the ONU (the same clause). A timer of 0 is what an
+# OLT writes for a bridge that runs no spanning tree; the clause gives the
+# ranges for the timers of a spanning tree, so 0 stays legal.
+#
+# A create with a value outside its range answers result 3 with the
+# attribute in the execution mask and leaves no instance.
+rx 7001440a002d0001 0001008000050002000f00000000000000000000000000000000000000000000 00000028
+tx 7001240a002d0001 0308000000000000000000000000000000000000000000000000000000000000 00000028
+get 45 1 0x8000
+expect result 5
+rx 7002440a002d0001 000100800014000b002000000000000009000000000000000000000000000000 00000028
+tx 7002240a002d0001 0306400000000000000000000000000000000000000000000000000000000000 00000028
+
+create 45 1 00 01 00 8000 1400 0200 0f00 00 00 00000000
+expect result 0
+create 45 3 00 01 00 8000 0000 0000 0000 00 00 00000000
+expect result 0
+
+# A Set of such a value answers result 9 and keeps the stored value.
+set 45 1 0x0800 2801
+expect result 9
+expect attr 0800
+set 45 1 0x0800 2800
+expect result 0
+set 45 1 0x0400 00ff
+expect result 9
+set 45 1 0x0400 0a00
+expect result 0
+set 45 1 0x0200 03ff
+expect result 9
+set 45 1 0x0200 1e00
+expect result 0
+set 45 1 0x0040 00000009
+expect result 9
+set 45 1 0x0040 000f4241
+expect result 9
+set 45 1 0x0040 000f4240
+expect result 0
+get 45 1 0x0e40
+expect attr 2800 0a00 1e00 000f4240

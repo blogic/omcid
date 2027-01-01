@@ -1,0 +1,78 @@
+get 263 0x8001 0x0600
+expect result 0
+expect attr 0509
+
+set 263 0x8001 0x0400 08
+expect result 0
+set 263 0x8001 0x0200 0a
+expect result 0
+get 263 0x8001 0x0600
+expect attr 080a
+
+set 263 0x8001 0x0400 02
+expect result 9
+set 263 0x8001 0x0400 09
+expect result 9
+set 263 0x8001 0x0200 03
+expect result 9
+set 263 0x8001 0x0200 0b
+expect result 9
+get 263 0x8001 0x0600
+expect attr 080a
+
+set 263 0x8001 0x0600 0304
+expect result 0
+get 263 0x8001 0x0600
+expect attr 0304
+
+set 263 0x8001 0x0600 0904
+expect result 9
+get 263 0x8001 0x0600
+expect attr 0304
+
+get 263 0x8001 0x0033
+expect result 0
+expect attr ffff8181
+
+set 263 0x8001 0x0033 24028004
+expect result 0
+get 263 0x8001 0x0033
+expect attr 24028004
+
+# The SD threshold must be lower than the SF threshold, x > y (ITU-T G.988
+# clause 9.2.1). A Set of one threshold is compared with the stored value
+# of the other; a refused one answers result 9.
+set 263 0x8001 0x0200 0a
+expect result 0
+set 263 0x8001 0x0400 08
+expect result 0
+set 263 0x8001 0x0200 04
+expect result 9
+set 263 0x8001 0x0200 08
+expect result 9
+set 263 0x8001 0x0200 09
+expect result 0
+set 263 0x8001 0x0400 09
+expect result 9
+set 263 0x8001 0x0400 08
+expect result 0
+get 263 0x8001 0x0600
+expect attr 0809
+
+# A Set of both compares the two new values with each other: a valid pair
+# is taken whatever the stored pair, a pair out of order or with a value
+# out of range is refused whole.
+set 263 0x8001 0x0600 0304
+expect result 0
+get 263 0x8001 0x0600
+expect attr 0304
+set 263 0x8001 0x0600 0506
+expect result 0
+get 263 0x8001 0x0600
+expect attr 0506
+set 263 0x8001 0x0600 0904
+expect result 9
+set 263 0x8001 0x0600 0605
+expect result 9
+get 263 0x8001 0x0600
+expect attr 0506

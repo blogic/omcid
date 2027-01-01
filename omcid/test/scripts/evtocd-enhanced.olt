@@ -1,0 +1,20 @@
+# ITU-T G.988 clause 9.3.13 attribute 10 (mask 0x0040), the enhanced
+# received frame classification and processing table, is not supported:
+# a Set answers result 9 with the attribute in the optional mask, so the
+# OLT learns that the table is not applied. The classic table still takes
+# its rows. The ONU3-G reports no enhanced mode, so a create with the
+# enhanced mode on answers result 3 with attribute 9 in the execution mask.
+
+mib_reset
+expect result 0
+
+rx 7001440a00ab0101 0201010100000000000000000000000000000000000000000000000000000000 00000028
+tx 7001240a00ab0101 0300800000000000000000000000000000000000000000000000000000000000 00000028
+get 171 0x0101 0x8000
+expect result 5
+create 171 0x0101 02 0101 00
+expect result 0
+set 171 0x0101 0x0040 40000000 f8000000 f8000000 000f0000 00000030 00000000 00000000
+expect result 9
+set 171 0x0101 0x0400 f8000000 f8000000 000f0000 00000030
+expect result 0

@@ -1,0 +1,14 @@
+# The designated root of MAC bridge configuration data (ME 46 attribute 3)
+# is the bridge priority followed by the bridge MAC address (ITU-T G.988
+# clause 9.3.2); it follows a Set of the priority of the MAC bridge service
+# profile (ME 45 attribute 4), as attribute 2 does. The address is the one
+# of the bridge device: zero in this process, where no device exists, the
+# real one over the wire.
+create 45 1 00 01 00 8000 1400 0200 0f00 00 00 0000012c
+expect result 0
+get 46 1 0x6000
+expect attr 8000 8000............
+set 45 1 0x1000 1000
+expect result 0
+get 46 1 0x6000
+expect attr 1000 1000............

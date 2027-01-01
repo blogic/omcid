@@ -1,0 +1,11 @@
+# ONU2-G SysUpTime, attribute 10: 10 ms intervals since the ONU booted
+# (ITU-T G.988 clause 9.1.2). The simulated clock starts at 1000 s and
+# omcid starts then too; the count is the clock, not the time since omcid
+# started.
+get 257 0 0x0040
+expect attr 000186a0
+
+# One second later.
+wait 1000
+get 257 0 0x0040
+expect attr 00018704

@@ -1,0 +1,32 @@
+#!/bin/sh
+# SPDX-License-Identifier: LGPL-2.1-only
+# Copyright (C) 2026 John Crispin <john@phrozen.org>
+
+STATE=/etc/omci/onu-disabled
+
+state_get() {
+	local state=0
+
+	[ -f "$STATE" ] && read -r state < "$STATE"
+	[ "$state" = 1 ] || state=0
+	echo "$state"
+}
+
+state_set() {
+	case "$1" in
+	0|1) ;;
+	*) return 1 ;;
+	esac
+
+	mkdir -p "${STATE%/*}" || return 1
+	echo "$1" > "$STATE.new" || return 1
+	sync
+	mv "$STATE.new" "$STATE" || return 1
+	sync
+}
+
+case "$1" in
+get) state_get ;;
+set) state_set "$2" ;;
+*) exit 1 ;;
+esac

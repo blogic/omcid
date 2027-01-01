@@ -1,0 +1,15 @@
+# The downstream mode of an extended VLAN tagging operation is 0 to 8, "All
+# other values are reserved" (ITU-T G.988 clause 9.3.13). A Set of a
+# reserved one answers result 9 and keeps the stored mode.
+create 171 0x0101 02 0101 00
+expect result 0
+set 171 0x0101 0x0800 08
+expect result 0
+set 171 0x0101 0x0800 09
+expect result 9
+expect attr 0800
+set 171 0x0101 0x0800 ff
+expect result 9
+expect attr 0800
+get 171 0x0101 0x0800
+expect attr 08

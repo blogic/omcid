@@ -1,0 +1,17 @@
+#!/bin/sh
+# SPDX-License-Identifier: LGPL-2.1-only
+# Copyright (C) 2026 John Crispin <john@phrozen.org>
+#
+# Called when an OLT asks the ONU to return to its factory defaults.
+#
+# What that means belongs to the platform, not to the OMCI stack, so this
+# ships as a log and nothing else. Fill it in for a product that has to
+# honour the request; on OpenWrt that is normally:
+#
+#	jffs2reset -y && reboot
+#
+# The argument is the OLT vendor id that asked, four characters.
+
+logger -t omci -p daemon.crit "factory reset requested by OLT ${1:-unknown}; this helper does nothing yet"
+
+exit 0

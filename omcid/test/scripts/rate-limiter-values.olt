@@ -1,0 +1,37 @@
+# The TP type of the dot1 rate limiter is 1 (MAC bridge service profile)
+# or 2 (802.1p mapper service profile), ITU-T G.988 clause 9.3.18.
+#
+# A create with another type answers result 3 with attribute 2 in the
+# execution mask and leaves no instance.
+rx 7001440a012a0001 0001030000000000000000000000000000000000000000000000000000000000 00000028
+tx 7001240a012a0001 0340000000000000000000000000000000000000000000000000000000000000 00000028
+get 298 1 0x8000
+expect result 5
+
+# The broadcast and the multicast rate pointer name a traffic descriptor.
+# The OLT can create the descriptor after the limiter, so a pointer to a
+# missing one is accepted; omcid logs it (clause 9, a pointer to no ME is a
+# null pointer).
+create 298 1 0001 01 0000 0007 ffff
+expect result 0
+get 298 1 0x1800
+expect attr 0007 ffff
+set 298 1 0x1000 0009
+expect result 0
+
+# The ONU does not limit the unicast flood rate, so attribute 3 is not
+# supported: the create above ignored it, a Set and a Get answer result 9
+# with its bit in the optional-attribute mask.
+set 298 1 0x2000 0009
+expect result 9
+get 298 1 0x2000
+expect result 9
+
+# A Set of another TP type answers result 9 and keeps the stored type.
+set 298 1 0x4000 00
+expect result 9
+expect attr 4000
+get 298 1 0x4000
+expect attr 01
+set 298 1 0x4000 02
+expect result 0

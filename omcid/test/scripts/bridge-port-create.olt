@@ -1,0 +1,73 @@
+# The ONU creates four entities beside a MAC bridge port configuration data
+# (MEs 48, 49, 50 and 79). When one of them cannot be created, the create of
+# the port answers a processing error and none of the four stays behind.
+# The fourth allocation from here is the third of them.
+create 45 1 00 01 00 8000 1400 0200 0f00 00 00 0000012c
+expect result 0
+alloc fail 4
+create 47 0x0101 0001 01 01 0101 00 0000 0000 0000 0000
+expect result 1
+get 47 0x0101 0x8000
+expect result 5
+get 48 0x0101 0x8000
+expect result 5
+get 49 0x0101 0x8000
+expect result 5
+get 50 0x0101 0x8000
+expect result 5
+get 79 0x0101 0x8000
+expect result 5
+
+create 47 0x0101 0001 01 01 0101 00 0000 0000 0000 0000
+expect result 0
+get 48 0x0101 0x8000
+expect result 0
+get 49 0x0101 0x8000
+expect result 0
+get 50 0x0101 0x8000
+expect result 0
+get 79 0x0101 0x8000
+expect result 0
+get 46 1 0x0800
+expect attr 01
+
+# The port state of ME 48 (ITU-T G.988 clause 9.3.5) is live. A port whose
+# link is up and that runs no spanning tree reads 6, a UNI without a link 5,
+# a locked UNI 0. Clause 9.3.5 tells the lock from the link.
+link 1 up 0x03
+get 48 0x0101 0x4000
+expect attr 06
+link 1 down
+get 48 0x0101 0x4000
+expect attr 05
+set 11 0x0101 0x0800 01
+expect result 0
+get 48 0x0101 0x4000
+expect attr 00
+set 11 0x0101 0x0800 00
+expect result 0
+link 1 up 0x03
+get 48 0x0101 0x4000
+expect attr 06
+create 47 0x0102 0001 02 0b 0201 00 0000 0000 0000 0000
+expect result 0
+get 48 0x0102 0x4000
+expect attr 06
+create 47 0x0103 0001 03 05 0902 00 0000 0000 0000 0000
+expect result 0
+get 48 0x0103 0x4000
+expect attr 06
+create 47 0x0104 0001 04 03 0903 00 0000 0000 0000 0000
+expect result 0
+get 48 0x0104 0x4000
+expect attr 06
+
+# The ONU has no link aggregation service profile, so attribute 14, the
+# LASP ID pointer, is not supported (ITU-T G.988 clause 9.3.4). The create
+# above carried it. A Set answers result 9 with its bit in the
+# optional-attribute mask and a Get does not return it.
+rx 7001480a002f0101 0004000100000000000000000000000000000000000000000000000000000000 00000028
+tx 7001280a002f0101 0900040000000000000000000000000000000000000000000000000000000000 00000028
+get 47 0x0101 0x0004
+expect result 9
+expect attr .................................................. 00040000

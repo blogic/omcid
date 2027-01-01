@@ -1,0 +1,17 @@
+#!/bin/sh
+# SPDX-License-Identifier: LGPL-2.1-only
+# Copyright (C) 2026 John Crispin <john@phrozen.org>
+#
+# Check a software image the OLT downloaded; a zero exit marks it valid.
+# The one line on the standard output is the version of the image: the
+# revision of its fwtool metadata, nothing when it carries none.
+
+[ -f "$1" ] || exit 1
+/sbin/sysupgrade -T "$1" >&2 || exit 1
+
+. /usr/share/libubox/jshn.sh
+json_load "$(/usr/bin/fwtool -q -i - "$1" 2>/dev/null)" 2>/dev/null || exit 0
+json_select version 2>/dev/null || exit 0
+json_get_var revision revision
+[ -n "$revision" ] && echo "$revision"
+exit 0

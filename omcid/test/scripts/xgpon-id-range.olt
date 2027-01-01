@@ -1,0 +1,18 @@
+# The OLT does not assign the XGEM Port-IDs 1021 and 1022 to an XG-PON ONU
+# (ITU-T G.9807.1 Table C.6.6). Such a Port-ID answers result 3, parameter
+# error, in a create and result 9 in a Set.
+create 268 1 03fd 8000 03 8007 0000 0000 0000 00
+expect result 3
+create 268 1 03fe 8000 03 8007 0000 0000 0000 00
+expect result 3
+get 268 1 0x8000
+expect result 5
+create 268 1 03ff 8000 03 8007 0000 0000 0000 00
+expect result 0
+set 268 1 0x8000 03fe
+expect result 9
+expect attr 8000
+set 268 1 0x8000 fffe
+expect result 0
+get 268 1 0x8000
+expect attr fffe

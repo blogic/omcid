@@ -1,0 +1,77 @@
+# The Port-ID and the alloc-id of a G-PON have 12 bits (ITU-T G.984.3 clause
+# 5.5.5 and Table 5-2). Any other value answers result 3, parameter error,
+# in a create. In a Set it answers result 9 with the attribute in the
+# execution mask, and the other attributes of the Set are written.
+
+# Port-ID in a create
+create 268 1 1000 8000 03 8007 0000 0000 0000 00
+expect result 3
+create 268 1 ffff 8000 03 8007 0000 0000 0000 00
+expect result 3
+get 268 1 0x8000
+expect result 5
+create 268 1 0fff 8000 03 8007 0000 0000 0000 00
+expect result 0
+
+# No Port-ID of the 12 bits is reserved; 0 is one of them.
+create 268 2 0000 8000 03 8007 0000 0000 0000 00
+expect result 0
+get 268 2 0x8000
+expect attr 0000
+
+# Port-ID in a Set, alone and with the direction
+set 268 1 0x8000 1000
+expect result 9
+expect attr 8000
+set 268 1 0xa000 100002
+expect result 9
+expect attr 8000
+get 268 1 0xa000
+expect result 0
+expect attr 0fff02
+set 268 1 0x8000 0105
+expect result 0
+get 268 1 0x8000
+expect attr 0105
+
+# alloc-id
+set 262 0x8000 0x8000 0fff
+expect result 0
+set 262 0x8000 0x8000 1000
+expect result 9
+expect attr 8000
+set 262 0x8000 0x8000 fffe
+expect result 9
+expect attr 8000
+set 262 0x8000 0x8000 00fe
+expect result 9
+expect attr 8000
+get 262 0x8000 0x8000
+expect attr 0fff
+
+# the default alloc-id and the two values for no alloc-id
+set 262 0x8000 0x8000 0005
+expect result 0
+set 262 0x8000 0x8000 00ff
+expect result 0
+set 262 0x8000 0x8000 ffff
+expect result 0
+
+# One T-CONT for each alloc-id: the Set that gives a second T-CONT the
+# alloc-id of another one is rejected (ITU-T G.984.3 clause 5.5.4). The
+# values for no alloc-id are shared.
+set 262 0x8000 0x8000 0105
+expect result 0
+set 262 0x8001 0x8000 0105
+expect result 9
+expect attr 8000
+get 262 0x8001 0x8000
+expect attr ffff
+set 262 0x8000 0x8000 0105
+expect result 0
+set 262 0x8001 0x8000 00ff
+expect result 0
+set 262 0x8000 0x8000 00ff
+expect result 0
+set 262 0x8001 0x8000 0105
+expect result 0

@@ -1,0 +1,32 @@
+# omcid serves a bridge port on a PPTP Ethernet UNI (TP type 1), an 802.1p
+# mapper (3), an IP host (4), a GEM interworking TP (5), a multicast GEM
+# interworking TP (6) and a VEIP (11), ITU-T G.988 clause 9.3.4. The ONU
+# has no termination point of another type, and type 10 is reserved.
+#
+# A create with another type answers result 3 with attribute 3 in the
+# execution mask. It leaves no port and no entity beside it.
+create 45 1 00 01 00 8000 1400 0200 0f00 00 00 0000012c
+expect result 0
+rx 7001440a002f0109 0001090a01010000000000000000000000000000000000000000000000000000 00000028
+tx 7001240a002f0109 0320000000000000000000000000000000000000000000000000000000000000 00000028
+get 47 0x0109 0x8000
+expect result 5
+get 79 0x0109 0x8000
+expect result 5
+create 47 0x0109 0001 09 02 0101 00 0000 0000 0000 0000
+expect result 3
+create 47 0x0109 0001 09 00 0101 00 0000 0000 0000 0000
+expect result 3
+create 47 0x0109 0001 09 0c 0101 00 0000 0000 0000 0000
+expect result 3
+
+# A Set of another type answers result 9 and keeps the stored type.
+create 47 0x0101 0001 01 01 0101 00 0000 0000 0000 0000
+expect result 0
+set 47 0x0101 0x2000 07
+expect result 9
+expect attr 2000
+get 47 0x0101 0x2000
+expect attr 01
+set 47 0x0101 0x2000 0b
+expect result 0

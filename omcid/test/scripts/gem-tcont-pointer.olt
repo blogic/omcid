@@ -1,0 +1,38 @@
+# The T-CONT pointer of a GEM port network CTP points to a T-CONT (ITU-T
+# G.988 clause 9.2.3). The ONU creates the T-CONTs, so a pointer to a
+# T-CONT that does not exist never becomes valid. A create of a port that
+# carries upstream traffic with such a pointer answers result 3 with
+# attribute 2 in the execution mask and leaves no instance.
+rx 7001440a010c0001 0400900003800700000000000000000000000000000000000000000000000000 00000028
+tx 7001240a010c0001 0340000000000000000000000000000000000000000000000000000000000000 00000028
+create 268 1 0400 0000 01 8007 0000 0000 0000 00
+expect result 3
+get 268 1 0x8000
+expect result 5
+
+# A port that only receives uses no T-CONT; its pointer is not looked at.
+create 268 1 0400 0000 02 0000 0000 0000 0000 00
+expect result 0
+create 268 2 0401 ffff 02 0000 0000 0000 0000 00
+expect result 0
+create 268 3 0402 8000 03 8007 0000 0000 0000 00
+expect result 0
+
+# A Set of such a pointer answers result 9 and keeps the pointer.
+set 268 3 0x4000 9000
+expect result 9
+expect attr 4000
+get 268 3 0x4000
+expect attr 8000
+set 268 3 0x4000 8001
+expect result 0
+
+# So does a Set of the direction that makes a port without a T-CONT carry
+# upstream traffic. The direction and a T-CONT in one Set are legal.
+set 268 1 0x2000 03
+expect result 9
+expect attr 2000
+get 268 1 0x2000
+expect attr 02
+set 268 1 0x7000 8000 03 8007
+expect result 0

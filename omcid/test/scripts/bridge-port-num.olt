@@ -1,0 +1,45 @@
+# The port number of a MAC bridge port configuration data is unique among
+# the ports of its bridge (ITU-T G.988 clause 9.3.4).
+create 45 1 00 01 00 8000 1400 0200 0f00 00 00 0000012c
+expect result 0
+create 45 2 00 01 00 8000 1400 0200 0f00 00 00 0000012c
+expect result 0
+create 47 0x0101 0001 01 01 0101 00 0000 0000 0000 0000
+expect result 0
+
+# A create with a number that the bridge has answers result 3 with
+# attribute 2 in the execution mask. It leaves no port and no entity
+# beside it, and the bridge counts one port.
+rx 7001440a002f0102 0001010500020000000000000000000000000000000000000000000000000000 00000028
+tx 7001240a002f0102 0340000000000000000000000000000000000000000000000000000000000000 00000028
+get 47 0x0102 0x8000
+expect result 5
+get 79 0x0102 0x8000
+expect result 5
+get 46 1 0x0800
+expect attr 01
+
+# The same number on another bridge is legal.
+create 47 0x0201 0002 01 05 0002 00 0000 0000 0000 0000
+expect result 0
+create 47 0x0102 0001 02 05 0002 00 0000 0000 0000 0000
+expect result 0
+
+# A Set of a number that the bridge has answers result 9 and keeps the
+# number. So does a move to a bridge that has the number.
+set 47 0x0102 0x4000 01
+expect result 9
+expect attr 4000
+get 47 0x0102 0x4000
+expect attr 02
+set 47 0x0201 0x8000 0001
+expect result 9
+expect attr 8000
+get 47 0x0201 0x8000
+expect attr 0002
+
+# A Set of both in one message is checked as a pair.
+set 47 0x0201 0xc000 0001 03
+expect result 0
+set 47 0x0102 0x4000 02
+expect result 0

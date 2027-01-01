@@ -1,0 +1,50 @@
+# The link of a PPTP Ethernet UNI (ITU-T G.988 clause 9.5.1). The sensed
+# type is 0 at instantiation and the type of the integrated circuit pack
+# (47) from the first update on, with or without carrier. The operational
+# state follows the carrier. The LAN-LOS alarm (alarm 0) is raised while
+# there is no carrier.
+get 11 0x0101 0x4600
+expect attr 000000
+
+link 1 down
+wait 1000
+notify 0000110a000b0101 0400010000000000000000000000000000000000000000000000000000000000 00000028
+notify 0000110a000b0101 40002f0000000000000000000000000000000000000000000000000000000000 00000028
+notify 0000100a000b0101 8000000000000000000000000000000000000000000000000000000000000001 00000028
+get 11 0x0101 0x4600
+expect attr 2f0100
+
+link 1 up 0x03
+wait 1000
+notify 0000110a000b0101 0400000000000000000000000000000000000000000000000000000000000000 00000028
+notify 0000100a000b0101 0000000000000000000000000000000000000000000000000000000000000002 00000028
+get 11 0x0101 0x4600
+expect attr 2f0003
+
+# A second loss of carrier leaves the sensed type alone.
+link 1 down
+wait 1000
+notify 0000110a000b0101 0400010000000000000000000000000000000000000000000000000000000000 00000028
+notify 0000100a000b0101 8000000000000000000000000000000000000000000000000000000000000003 00000028
+get 11 0x0101 0x4600
+expect attr 2f0100
+
+# An ONU without packet-based time synchronization does not instantiate
+# attribute 16: a Set and a Get answer result 9 with it in the
+# optional-attribute mask.
+set 11 0x0101 0x0001 00
+expect result 9
+get 11 0x0101 0x0001
+expect result 9
+expect attr .................................................. 00010000
+
+# The ONU loops nothing back: a Set of the Ethernet loopback configuration
+# (attribute 4) to 3 answers result 9 with it in the execution mask and
+# leaves 0; a Set to 0 takes.
+set 11 0x0101 0x1000 03
+expect result 9
+expect attr 1000
+get 11 0x0101 0x1000
+expect attr 00
+set 11 0x0101 0x1000 00
+expect result 0

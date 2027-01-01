@@ -1,0 +1,81 @@
+# The rows of the multicast address tables name the GEM port-ID of the GEM
+# port network CTP that the multicast GEM interworking TP points at (ITU-T
+# G.988 clause 9.2.5). A row with another GEM port-ID asks for one more
+# multicast GEM port, an optional feature the ONU does not have: result 9.
+create 268 0x0fff 0fff 0000 02 0000 0000 00 0000 0000
+expect result 0
+create 281 0x0fff 0fff 00 0000 0000 0000 00
+expect result 0
+
+set 281 0x0fff 0x0080 0fff 0000 e0000000 efffffff
+expect result 0
+set 281 0x0fff 0x0080 0ffe 0000 e0000000 efffffff
+expect result 9
+expect attr 0080
+get 281 0x0fff 0x0080
+expect attr 0000000c
+set 281 0x0fff 0x0040 0ffe 0000 00000000 ffffffff ff0e00000000000000000000
+expect result 9
+expect attr 0040
+set 281 0x0fff 0x0040 0fff 0000 00000000 ffffffff ff0e00000000000000000000
+expect result 0
+
+# an end before the start
+set 281 0x0fff 0x0080 0fff 0001 e0010200 e0010100
+expect result 9
+expect attr 0080
+
+# The delete of a row has no addresses; a key without a row takes too.
+set 281 0x0fff 0x0080 0fff 0000 00000000 00000000
+expect result 0
+set 281 0x0fff 0x0080 0ffe 0000 00000000 00000000
+expect result 0
+get 281 0x0fff 0x0080
+expect attr 00000000
+
+# The CTP can come after the row.
+create 281 0x0ffd 0ffd 00 0000 0000 0000 00
+expect result 0
+set 281 0x0ffd 0x0080 0ffc 0000 e0000000 efffffff
+expect result 0
+
+# A table takes 16 rows; a row that replaces one takes when it is full.
+create 281 0x0ffc 0ffc 00 0000 0000 0000 00
+expect result 0
+set 281 0x0ffc 0x0080 0ffc 0000 e0010100 e0010100
+expect result 0
+set 281 0x0ffc 0x0080 0ffc 0001 e0010101 e0010101
+expect result 0
+set 281 0x0ffc 0x0080 0ffc 0002 e0010102 e0010102
+expect result 0
+set 281 0x0ffc 0x0080 0ffc 0003 e0010103 e0010103
+expect result 0
+set 281 0x0ffc 0x0080 0ffc 0004 e0010104 e0010104
+expect result 0
+set 281 0x0ffc 0x0080 0ffc 0005 e0010105 e0010105
+expect result 0
+set 281 0x0ffc 0x0080 0ffc 0006 e0010106 e0010106
+expect result 0
+set 281 0x0ffc 0x0080 0ffc 0007 e0010107 e0010107
+expect result 0
+set 281 0x0ffc 0x0080 0ffc 0008 e0010108 e0010108
+expect result 0
+set 281 0x0ffc 0x0080 0ffc 0009 e0010109 e0010109
+expect result 0
+set 281 0x0ffc 0x0080 0ffc 000a e001010a e001010a
+expect result 0
+set 281 0x0ffc 0x0080 0ffc 000b e001010b e001010b
+expect result 0
+set 281 0x0ffc 0x0080 0ffc 000c e001010c e001010c
+expect result 0
+set 281 0x0ffc 0x0080 0ffc 000d e001010d e001010d
+expect result 0
+set 281 0x0ffc 0x0080 0ffc 000e e001010e e001010e
+expect result 0
+set 281 0x0ffc 0x0080 0ffc 000f e001010f e001010f
+expect result 0
+set 281 0x0ffc 0x0080 0ffc 0010 e0010110 e0010110
+expect result 9
+expect attr 0080
+set 281 0x0ffc 0x0080 0ffc 000f e0010110 e0010110
+expect result 0

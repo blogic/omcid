@@ -1,0 +1,29 @@
+#!/bin/sh
+# SPDX-License-Identifier: LGPL-2.1-only
+# Copyright (C) 2026 John Crispin <john@phrozen.org>
+
+[ -f /etc/config/firewall ] || exit 0
+[ "$(uci -q get firewall.iphost)" = "zone" ] && exit 0
+
+uci -q batch <<-EOT
+	set firewall.iphost=zone
+	set firewall.iphost.name='iphost'
+	set firewall.iphost.input='DROP'
+	set firewall.iphost.output='ACCEPT'
+	set firewall.iphost.forward='REJECT'
+	set firewall.iphost_dhcp=rule
+	set firewall.iphost_dhcp.name='Allow-DHCP-Renew-iphost'
+	set firewall.iphost_dhcp.src='iphost'
+	set firewall.iphost_dhcp.proto='udp'
+	set firewall.iphost_dhcp.dest_port='68'
+	set firewall.iphost_dhcp.family='ipv4'
+	set firewall.iphost_dhcp.target='ACCEPT'
+	set firewall.iphost_ssh=rule
+	set firewall.iphost_ssh.name='Allow-SSH-iphost'
+	set firewall.iphost_ssh.src='iphost'
+	set firewall.iphost_ssh.proto='tcp'
+	set firewall.iphost_ssh.dest_port='22'
+	set firewall.iphost_ssh.target='ACCEPT'
+	commit firewall
+EOT
+exit 0

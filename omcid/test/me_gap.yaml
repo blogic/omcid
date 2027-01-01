@@ -1,0 +1,23 @@
+classes:
+- id: 65001
+  name: Numbering gap
+  created_by: olt
+  actions:
+  - get
+  attrs:
+  - n: 1
+    name: First
+    size: 1
+    access:
+    - r
+    mandatory: true
+    table: false
+    avc: false
+  - n: 3
+    name: Third
+    size: 1
+    access:
+    - r
+    mandatory: true
+    table: false
+    avc: false

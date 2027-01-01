@@ -1,0 +1,37 @@
+# The forward operation of the VLAN tagging filter data is one of the
+# actions 0x00 to 0x21 of ITU-T G.988 Table 9.3.11-1; the table defines no value
+# above 0x21 (clause 9.3.11).
+#
+# A create with another operation answers result 3 with attribute 2 in
+# the execution mask and leaves no instance.
+rx 7001440a00540101 0064000000000000000000000000000000000000000000002201000000000000 00000028
+tx 7001240a00540101 0340000000000000000000000000000000000000000000000000000000000000 00000028
+get 84 0x0101 0x4000
+expect result 5
+
+create 84 0x0101 0064 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 21 01
+expect result 0
+
+# A Set of one answers result 9 and keeps the stored operation.
+set 84 0x0101 0x4000 22
+expect result 9
+expect attr 4000
+get 84 0x0101 0x4000
+expect attr 21
+set 84 0x0101 0x4000 10
+expect result 0
+
+# The VLAN filter list holds 12 entries, so the number of entries is 0 to
+# 12. A create with a higher number answers result 3 with attribute 3 in
+# the execution mask, a Set answers result 9.
+rx 7002440a00540102 0064000000000000000000000000000000000000000000001a0d000000000000 00000028
+tx 7002240a00540102 0320000000000000000000000000000000000000000000000000000000000000 00000028
+get 84 0x0102 0x2000
+expect result 5
+set 84 0x0101 0x2000 0d
+expect result 9
+expect attr 2000
+set 84 0x0101 0x2000 0c
+expect result 0
+set 84 0x0101 0x2000 00
+expect result 0

@@ -1,0 +1,32 @@
+# The port count of MAC bridge configuration data (ME 46 attribute 5)
+# follows the bridge ports (ITU-T G.988 clause 9.3.2). A port that moves to
+# another bridge leaves the count of the first and joins that of the second.
+create 45 1 00 01 00 8000 1400 0200 0f00 00 00 0000012c
+expect result 0
+create 45 2 00 01 00 8000 1400 0200 0f00 00 00 0000012c
+expect result 0
+create 47 0x0101 0001 01 01 0101 00 0000 0000 0000 0000
+expect result 0
+create 47 0x0102 0001 02 05 0002 00 0000 0000 0000 0000
+expect result 0
+get 46 1 0x0800
+expect attr 02
+get 46 2 0x0800
+expect attr 00
+
+set 47 0x0101 0x8000 0002
+expect result 0
+get 46 1 0x0800
+expect attr 01
+get 46 2 0x0800
+expect attr 01
+
+set 47 0x0101 0x8000 0002
+expect result 0
+get 46 2 0x0800
+expect attr 01
+
+delete 47 0x0102
+expect result 0
+get 46 1 0x0800
+expect attr 00

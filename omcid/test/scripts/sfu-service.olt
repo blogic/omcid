@@ -1,0 +1,58 @@
+# An SFU service as the lab OLT provisions it, written by hand: MIB reset,
+# upload, a T-CONT alloc-id, a GEM port through a GEM interworking TP into
+# a MAC bridge with the first Ethernet UNI, an extended VLAN tagging rule
+# that is added, rewritten and deleted, and a download of a small image.
+
+mib_reset
+expect result 0
+mib_upload
+
+# T-CONT 0x8001 gets alloc-id 1155
+set 262 0x8001 0x8000 0483
+expect result 0
+
+# GEM port network CTP 2: port 2308, T-CONT 0x8001, bidirectional
+create 268 2 0904 8001 03 8000 0000 0000 0000 00
+expect result 0
+# GEM interworking TP 2: CTP 2, bridged, profile 0, TP 0, GAL profile 0
+create 266 2 0002 01 0000 0000 0000 00
+expect result 0
+
+# MAC bridge service profile 1 and its two ports
+create 45 1 00 01 00 8000 1400 0200 0f00 00 00 0000012c
+expect result 0
+create 47 0x0101 0001 01 01 0101 00 0000 0000 0000 0000
+expect result 0
+create 47 0x0102 0001 02 05 0002 00 0000 0000 0000 0000
+expect result 0
+get 46 1 0x8000
+expect result 0
+
+# extended VLAN tagging on the UNI: association PPTP UNI, pointer 0x0101
+create 171 0x0101 02 0101 00
+expect result 0
+get 171 0x0101 0x0400
+expect result 0
+# untagged frames get VID 6, then the rule is rewritten and deleted
+set 171 0x0101 0x0400 f8000000 f8000000 000f0000 00000030
+expect result 0
+set 171 0x0101 0x0400 f8000000 f8000000 000f0000 00000038
+expect result 0
+set 171 0x0101 0x0400 f8000000 f8000000 ffffffff ffffffff
+expect result 0
+# an undefined auto detection code on the UNI is refused
+set 11 0x0101 0x2000 0a
+expect result 9
+set 11 0x0101 0x2000 03
+expect result 0
+
+# an IGMP version G.988 does not define is refused
+create 309 1 01 00 00 0000 00 00000000 00 00000000 00000000 00000000 000000
+expect result 3
+create 309 1 03 00 01 0000 00 00000000 00 00000000 00000000 00000000 000000
+expect result 0
+
+delete 266 2
+expect result 0
+delete 268 2
+expect result 0

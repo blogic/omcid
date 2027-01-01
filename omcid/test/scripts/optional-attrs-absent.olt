@@ -1,0 +1,86 @@
+# An optional attribute that no function of the ONU stands behind is not
+# supported: a Set answers result 9 with the bit in the optional-attribute
+# mask, a Get answers result 9 and does not return the attribute (ITU-T
+# G.988 clause A.1.1).
+
+# Priority queue, the drop thresholds, max_p and w_q (clause 9.2.10)
+rx 7001480a01158007 0008000000000000000000000000000000000000000000000000000000000000 00000028
+tx 7001280a01158007 0900080000000000000000000000000000000000000000000000000000000000 00000028
+set 277 0x8007 0x0004 ffff
+expect result 9
+set 277 0x8007 0x0002 09
+expect result 9
+get 277 0x8007 0x000e
+expect result 9
+expect attr .................................................. 000e0000
+
+# ONU3-G, the flash memory performance value (clause 9.1.15)
+get 441 0 0x8000
+expect result 9
+expect attr .................................................. 80000000
+
+# MAC bridge service profile and MAC bridge port configuration data, the MAC
+# learning depth (clauses 9.3.1 and 9.3.4). The create carries a value and
+# takes.
+create 45 2 00 01 00 8000 1400 0200 0f00 00 05 0000012c
+expect result 0
+get 45 2 0x4040
+expect attr 01 0000012c
+set 45 2 0x0080 05
+expect result 9
+get 45 2 0x0080
+expect result 9
+create 47 0x0101 0001 01 01 0101 0000 0001 00 00 00 05 0000
+expect result 0
+set 47 0x0101 0x0008 05
+expect result 9
+get 47 0x0101 0x0008
+expect result 9
+
+# MAC bridge port configuration data, the port priority (clause 9.3.4). The
+# port path cost and the port spanning tree ind are mandatory and take.
+create 47 0x0102 0001 02 05 0002 0080 0013 01 00 00 00 0000
+expect result 0
+get 47 0x0102 0x0600
+expect attr 0013 01
+set 47 0x0102 0x0800 0080
+expect result 9
+get 47 0x0102 0x0800
+expect result 9
+set 47 0x0102 0x0600 0001 00
+expect result 0
+
+# UNI-G and IP host config data, the relay agent options (clauses 9.12.1
+# and 9.4.1)
+set 264 0x0101 0x0800 0001
+expect result 9
+get 264 0x0101 0x0800
+expect result 9
+set 134 1 0x0001 0001
+expect result 9
+get 134 1 0x0001
+expect result 9
+
+# OLT-G, the time of day information (clause 9.12.2)
+set 131 0 0x1000 0000000100000000000000000001
+expect result 9
+get 131 0 0x1000
+expect result 9
+
+# Circuit pack, the card configuration and the power shed override (clause
+# 9.1.6)
+set 6 0x0101 0x0040 01
+expect result 9
+set 6 0x0101 0x0004 80000000
+expect result 9
+get 6 0x0101 0x0044
+expect result 9
+
+# Traffic descriptor, the meter type (clause 9.2.12): a create ignores the
+# value.
+create 280 1 00000400 00000800 00000100 00000200 00 00 00 01
+expect result 0
+get 280 1 0x0100
+expect result 9
+get 280 1 0x8000
+expect attr 00000400

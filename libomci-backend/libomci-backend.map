@@ -1,0 +1,32 @@
+/* SPDX-License-Identifier: LGPL-2.1-only */
+/* Copyright (C) 2026 John Crispin <john@phrozen.org> */
+
+{
+	global:
+		ob_init;
+		ob_run;
+		ob_stop;
+		ob_done;
+		ob_fd_*;
+		ob_timer_*;
+		ob_log;
+		ob_log_threshold;
+		ob_trace_frame;
+		ob_object_add;
+		ob_req_*;
+		ob_msg_*;
+		ob_event_*;
+		ob_network_publish;
+		ob_network_retry;
+		ob_network_reconcile;
+		ob_iface_status;
+		ob_config_*;
+		ob_image_*;
+		ob_reboot;
+		ob_factory_reset;
+		ob_reboot_request;
+		ob_onu_disabled_get;
+		ob_onu_disabled_set;
+	local:
+		*;
+};

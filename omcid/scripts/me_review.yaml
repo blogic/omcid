@@ -1,0 +1,285 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2026 John Crispin <john@phrozen.org>
+#
+# Hand review of the extractor draft against ITU-T G.988 (11/2022), applied
+# by g988_extract.py --review. Each entry names the clause it was checked
+# against. Keys: created_by, created_on, upload, actions, optional_actions,
+# alarms (replaces the list), split (per attribute number of the draft:
+# the names of the attributes it becomes), insert (per mask number: a new
+# attribute with name, size, access, mandatory and optionally table,
+# row_size, avc, line, note), attrs (per mask number: name, size, row_size,
+# table, access, mandatory, note, supported, legal, legal_clause, pointer),
+# ids (the instances the OLT can create), accept (the lines of the
+# Recommendation whose unread attribute the review settles), tcas (per
+# alarm number:
+# attr, the mask number of the counter the alert watches, for an alert
+# whose name is not the name of the counter). The extractor applies
+# split, insert and attrs in this order; a mask number is the number
+# after split and insert, as in me_defs.yaml. The key names maps an alarm
+# or alert name of the text to its name with the spaces that the
+# conversion lost. The keys legal and ids are lists; an entry is a value
+# or a pair of first and last value. The OLT can write a value of legal
+# and create an instance of ids; a Set of another value answers result 9,
+# a create answers result 3. The key legal_clause names the clause of the
+# values when it is not the clause of the class. The key pointer has class,
+# the class whose instance the value names, and null, the values (0,
+# 0xffff) that name none; a pointer to a missing instance is refused when
+# only the ONU creates the class, else it is accepted and logged. The
+# extractor fails on an attribute of a served class that it cannot read
+# and on a review entry that names nothing in the draft.
+names:
+  Batteryfailure: Battery failure
+  Batterylow: Battery low
+  Batterymissing: Battery missing
+  Bridge learningentrydiscard: Bridge learning entry discard
+  CRC erroredpackets: CRC errored packets
+  Delayexceeded discard: Delay exceeded discard
+  Dropevents: Drop events
+  Encryption keyerrors: Encryption key errors
+  Flash memory performanceyellow: Flash memory performance yellow
+  Oversizepackets: Oversize packets
+  Poweringalarm: Powering alarm
+  Undersizepackets: Undersize packets
+  Unknownprofile count: Unknown profile count
+  XGEM keyerrors: XGEM key errors
+classes:
+  5:
+    clause: 9.1.5
+    created_by: onu
+    attrs:
+      7: {supported: false}
+      8: {legal: [[0, 1]], legal_clause: A.1.4.3}
+  6:
+    clause: 9.1.6
+    attrs:
+      8: {supported: false}
+      10: {supported: false}
+      14: {supported: false, note: the ONU sheds no power}
+    actions: [get, set, reboot]
+    optional_actions: [create, delete, test]
+  11:
+    clause: 9.5.1
+    attrs:
+      1: {legal: [0, [22, 24], 34, 47, [49, 70], [72, 88]], legal_clause: Table 9.1.5-1}
+      11: {supported: false, note: the ONU does not tell a bridged UNI from a routed one}
+      12: {legal: [[0, 1]], legal_clause: A.1.4.3}
+      16: {supported: false}
+  49:
+    clause: 9.3.6
+    attrs:
+      1: {name: MAC filter table}
+  51:
+    clause: 9.3.3
+    tcas:
+      0: {attr: 3}
+  52:
+    clause: 9.3.9
+    tcas:
+      1: {attr: 4}
+      2: {attr: 5}
+      4: {attr: 7}
+  45:
+    clause: 9.3.1
+    attrs:
+      5: {legal: [0, [0x0600, 0x2800]], note: 0 is a bridge that runs no spanning tree}
+      6: {legal: [0, [0x0100, 0x0A00]], note: 0 is a bridge that runs no spanning tree}
+      7: {legal: [0, [0x0400, 0x1E00]], note: 0 is a bridge that runs no spanning tree}
+      9: {supported: false, note: the ONU does not limit the addresses that a bridge learns}
+      10: {legal: [0, [10, 1000000]], note: 0 selects the internal default of the ONU}
+  47:
+    clause: 9.3.4
+    attrs:
+      3: {legal: [1, [3, 6], 11], note: the termination points the ONU has}
+      5: {supported: false, note: the ports of a spanning tree have the default priority}
+      11: {pointer: {class: 280, 'null': [0, 0xFFFF]}}
+      12: {pointer: {class: 280, 'null': [0, 0xFFFF]}}
+      13: {supported: false, note: the ONU does not limit the addresses that a bridge learns}
+      14: {supported: false, note: the ONU has no link aggregation}
+  79:
+    clause: 9.3.7
+    created_by: onu_on
+    created_on: mac bridge port configuration data
+    attrs:
+      1: {legal: [[0, 1]]}
+      2: {legal: [[0, 1]]}
+      3: {legal: [[0, 1]]}
+      4: {legal: [[0, 1]]}
+      5: {legal: [[0, 1]]}
+      6: {legal: [[0, 1]]}
+      7: {legal: [[0, 1]]}
+      8: {legal: [[0, 1]]}
+      9: {legal: [[0, 1]]}
+      10: {legal: [[0, 1]]}
+  84:
+    clause: 9.3.11
+    attrs:
+      2: {legal: [[0x00, 0x21]], note: Table 9.3.11-1}
+      3: {legal: [[0, 12]]}
+  130:
+    clause: 9.3.10
+    attrs:
+      10: {legal: [[0, 1]]}
+  131:
+    clause: 9.12.2
+    attrs:
+      4: {supported: false, note: the ONU has no clock to set by the time of day}
+  134:
+    clause: 9.4.1
+    attrs:
+      1: {legal: [[0x00, 0x0F]], note: the bits 0x10 to 0x80 are reserved}
+      16: {supported: false, note: the DHCP client sends no relay agent options}
+  135:
+    clause: 9.4.2
+    tcas:
+      1: {attr: 3}
+      2: {attr: 4}
+      3: {attr: 5}
+  137:
+    clause: 9.12.3
+    ids: [[0x8000, 0xFFFE]]
+  148:
+    clause: 9.12.4
+    ids: [[0x0000, 0xFFFE]]
+  157:
+    clause: 9.12.5
+    created_by: olt
+    ids: [[0x0000, 0xFFFE]]
+  171:
+    clause: 9.3.13
+    attrs:
+      1: {legal: [[0, 3], 5, 6, 10], note: the termination points the ONU has}
+      5: {legal: [[0, 8]]}
+      9: {legal: [0], note: the ONU3-G reports no enhanced mode}
+      10: {supported: false}
+  256:
+    clause: 9.1.1
+    attrs:
+      6: {legal: [0], legal_clause: I.2.6.1, note: the ONU monitors no battery}
+      12: {legal: [[0, 4]]}
+  263:
+    clause: 9.2.1
+    attrs:
+      8: {legal: [[0, 1]], legal_clause: A.1.4.3}
+  264:
+    clause: 9.12.1
+    created_by: onu
+    created_on: null
+    attrs:
+      5: {supported: false, note: the ONU relays no DHCP request of a UNI}
+  266:
+    clause: 9.2.4
+    attrs:
+      2: {legal: [1, 5, 6], note: the functions that the ONU interworks}
+      5: {supported: false, note: nothing counts the PPTPs of a GEM interworking TP}
+      6: {supported: false, note: nothing follows the state of the GEM port}
+      8: {legal: [0], note: the ONU has no loopback after the GAL}
+    alarms: []
+  268:
+    clause: 9.2.3
+    attrs:
+      3: {legal: [[1, 3]]}
+      6: {supported: false, note: nothing counts the UNI-Gs of a GEM port}
+      10: {legal: [[0, 3]]}
+  272:
+    clause: 9.2.7
+    created_by: olt
+  277:
+    clause: 9.2.10
+    attrs:
+      4: {supported: false, note: no drop counter per queue exists to reset}
+      5: {supported: false, note: no drop counter per queue raises the block loss alarm}
+      13: {supported: false, note: the queues have no drop thresholds for a colour}
+      14: {supported: false, note: the queues drop no packet by a probability}
+      15: {supported: false, note: the queues average no occupancy}
+  280:
+    clause: 9.2.12
+    created_by: olt
+    attrs:
+      8: {supported: false, note: the policer has one algorithm}
+  281:
+    clause: 9.2.5
+    attrs:
+      5: {supported: false, note: nothing counts the PPTPs of a GEM interworking TP}
+      6: {supported: false, note: nothing follows the state of the GEM port}
+    ids: [[0x0000, 0xFFFE]]
+  287:
+    clause: 9.12.8
+    created_by: onu
+  298:
+    clause: 9.3.18
+    created_by: olt
+    attrs:
+      2: {legal: [1, 2]}
+      3: {supported: false, note: the classifier does not see that the bridge floods a frame}
+      4: {pointer: {class: 280, 'null': [0, 0xFFFF]}}
+      5: {pointer: {class: 280, 'null': [0, 0xFFFF]}}
+  307:
+    clause: 9.12.11
+    ids: [[0x0001, 0xFFFE]]
+  309:
+    clause: 9.3.27
+    ids: [[0x0001, 0xFFFE]]
+    attrs:
+      7: {name: Dynamic access control list table, table: true, row_size: 24}
+      8: {table: true, row_size: 24}
+  310:
+    clause: 9.3.28
+    attrs:
+      6: {name: Multicast service package table}
+      7: {table: true, row_size: 22}
+  311:
+    clause: 9.3.29
+    created_by: olt
+    attrs:
+      1: {legal: [[0, 1]]}
+  329:
+    clause: 9.5.5
+    attrs:
+      4: {supported: false, note: the ONU has no TCP/UDP config data to point at}
+  332:
+    clause: 9.13.11
+    created_by: onu
+    attrs:
+      1: {name: OLT crypto capabilities}
+      5: {table: true, row_size: 16}
+      6: {table: true, row_size: 16}
+      7: {table: true, row_size: 17}
+      11: {name: Broadcast key table}
+  334:
+    clause: 9.3.32
+    attrs:
+      2: {name: Control block}
+      15: {name: Frames 512 to 1023 octets}
+  341:
+    clause: 9.2.13
+    attrs:
+      7: {supported: false}
+  344:
+    clause: 9.2.15
+    created_by: olt
+    tcas:
+      4: {attr: 8}
+  345:
+    clause: 9.2.16
+    created_by: olt
+    tcas:
+      1: {attr: 3}
+  346:
+    clause: 9.2.17
+    created_by: olt
+  425:
+    clause: 9.3.34
+    attrs:
+      2: {name: Control block}
+  441:
+    clause: 9.1.15
+    attrs:
+      1: {supported: false, note: nothing measures the wear of the flash memory}
+  453:
+    clause: 9.2.22
+    tcas:
+      4: {attr: 7}
+  456:
+    clause: 9.1.16
+    split:
+      2: [Serial number part 1, Serial number part 2]

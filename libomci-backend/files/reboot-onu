@@ -1,0 +1,36 @@
+#!/bin/sh
+# SPDX-License-Identifier: LGPL-2.1-only
+# Copyright (C) 2026 John Crispin <john@phrozen.org>
+#
+# Called when the OLT asks the ONU to reboot with a Reboot_ONU PLOAM message
+# (ITU-T G.9807.1 Table C.11.23A). The arguments are the reboot depth and the
+# reboot image:
+#
+#	depth 1: the equivalent of an OMCI reboot
+#	depth 2: the equivalent of a power cycle
+#	depth 3: reset the saved configuration, then a MIB reset and a reboot;
+#	         the factory configuration, the registration ID, the software
+#	         images and which image is committed must stay
+#	image 0: boot the committed image
+#	image 1: boot the image that is not committed
+#
+# This board keeps no OMCI configuration and has one image slot, so every
+# depth reboots and the committed image boots. A product with saved
+# configuration or a second image slot replaces this helper.
+
+depth="$1"
+image="$2"
+
+case "$depth" in
+1|2|3) ;;
+*)
+	logger -t omci -p daemon.err "reboot request with depth '$depth' refused"
+	exit 1
+	;;
+esac
+
+[ "$image" = 1 ] && logger -t omci -p daemon.warn \
+	"reboot request for the uncommitted image; this board has one image slot, the committed image boots"
+
+logger -t omci -p daemon.crit "rebooting on the OLT's Reboot_ONU request, depth $depth"
+exec reboot

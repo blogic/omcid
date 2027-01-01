@@ -1,0 +1,15 @@
+# omcid has no client for the TCP/UDP config data (ITU-T G.988 clause
+# 9.4.3): no class of the dictionary uses a port of an IP host. The class
+# is not served. A create answers result 4, unknown ME.
+create 136 1 1389 06 00 0001
+expect result 4
+get 136 1 0x8000
+expect result 4
+
+# The TCP/UDP pointer of the VEIP, attribute 4, is optional (clause 9.5.5)
+# and could name no instance. It is not supported: a Set answers result 9
+# with its bit in the optional-attribute mask, a Get does not return it.
+rx 7002480a01490201 1000000100000000000000000000000000000000000000000000000000000000 00000028
+tx 7002280a01490201 0910000000000000000000000000000000000000000000000000000000000000 00000028
+get 329 0x0201 0x1000
+expect result 9

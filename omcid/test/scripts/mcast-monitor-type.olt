@@ -1,0 +1,22 @@
+# The ME type of the multicast subscriber monitor is 0 (a MAC bridge port
+# configuration data) or 1 (an 802.1p mapper service profile), ITU-T
+# G.988 clause 9.3.29.
+#
+# A create with another type answers result 3 with attribute 1 in the
+# execution mask and leaves no instance.
+rx 7001440a01370101 0200000000000000000000000000000000000000000000000000000000000000 00000028
+tx 7001240a01370101 0380000000000000000000000000000000000000000000000000000000000000 00000028
+get 311 0x0101 0x8000
+expect result 5
+
+create 311 0x0101 01
+expect result 0
+
+# A Set of one answers result 9 and keeps the stored type.
+set 311 0x0101 0x8000 02
+expect result 9
+expect attr 8000
+get 311 0x0101 0x8000
+expect attr 01
+set 311 0x0101 0x8000 00
+expect result 0

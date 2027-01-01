@@ -1,0 +1,26 @@
+# A VEIP service: the first alloc-id pon-olt assigns on T-CONT 0x8001, a
+# GEM port through a GEM interworking TP into a MAC bridge with the VEIP.
+# The GEM port becomes the 802.1p mapper of the PON data interface, so the
+# interface carries its traffic on every P-bit. Over the wire this is the
+# service the traffic test of the pon_hwsim suite rides.
+
+# T-CONT 0x8001 gets alloc-id 1024
+set 262 0x8001 0x8000 0400
+expect result 0
+
+# GEM port network CTP 2: port 2308, T-CONT 0x8001, bidirectional
+create 268 2 0904 8001 03 8000 0000 0000 0000 00
+expect result 0
+# GEM interworking TP 2: CTP 2, bridged, profile 0, TP 0, GAL profile 0
+create 266 2 0002 01 0000 0000 0000 00
+expect result 0
+
+# MAC bridge service profile 1 with the VEIP and the GEM port as its ports
+create 45 1 00 01 00 8000 1400 0200 0f00 00 00 0000012c
+expect result 0
+create 47 0x0101 0001 01 0b 0201 00 0000 0000 0000 0000
+expect result 0
+create 47 0x0102 0001 02 05 0002 00 0000 0000 0000 0000
+expect result 0
+get 46 1 0x8000
+expect result 0

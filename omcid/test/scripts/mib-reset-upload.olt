@@ -1,0 +1,9 @@
+# A MIB reset, then a MIB upload: the seeded MIB of the ONU comes back
+# whole. Runs against the core in this process and against the real daemon
+# over the wire alike.
+mib_reset
+expect result 0
+mib_upload
+get 2 0 0x8000
+expect result 0
+expect attr 00

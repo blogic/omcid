@@ -1,0 +1,13 @@
+# The management capability of the UNI-G is 0, OMCI only (attribute 3).
+# The non-OMCI management identifier (attribute 4) is then 0; a pointer to
+# a VEIP answers result 9 with the attribute in the execution mask (ITU-T
+# G.988 clause 9.12.1).
+get 264 0x0101 0x3000
+expect attr 00 0000
+set 264 0x0101 0x1000 0201
+expect result 9
+expect attr 1000
+get 264 0x0101 0x1000
+expect attr 0000
+set 264 0x0101 0x1000 0000
+expect result 0

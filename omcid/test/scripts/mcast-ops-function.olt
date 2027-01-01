@@ -1,0 +1,15 @@
+# The ONU snoops transparently, the IGMP function 0 of ITU-T G.988 clause
+# 9.3.27. It has neither snooping with proxy reporting (1) nor a proxy (2)
+# and refuses both, on create and on set.
+create 309 1 03 00 01 0000 00 00000000 00 00000000 00000000 00000000 000000
+expect result 0
+set 309 1 0x4000 00
+expect result 0
+set 309 1 0x4000 01
+expect result 9
+set 309 1 0x4000 02
+expect result 9
+get 309 1 0x4000
+expect attr 00
+create 309 2 03 02 01 0000 00 00000000 00 00000000 00000000 00000000 000000
+expect result 3

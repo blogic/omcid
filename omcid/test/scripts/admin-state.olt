@@ -1,0 +1,31 @@
+# The administrative state is 0 (unlocked) or 1 (locked): ONU-G attribute 7
+# (ITU-T G.988 clause 9.1.1), circuit pack attribute 6 (clause 9.1.6), VEIP
+# attribute 1 (clause 9.5.5), PPTP Ethernet UNI attribute 5 (clause 9.5.1).
+# Another value answers result 9 and the stored state stays.
+set 256 0 0x0200 02
+expect result 9
+set 256 0 0x0200 01
+expect result 0
+get 256 0 0x0200
+expect attr 01
+set 256 0 0x0200 00
+expect result 0
+
+set 6 0x0101 0x0400 07
+expect result 9
+set 6 0x0101 0x0400 01
+expect result 0
+get 6 0x0101 0x0400
+expect attr 01
+
+set 329 0x0201 0x8000 02
+expect result 9
+set 329 0x0201 0x8000 01
+expect result 0
+get 329 0x0201 0x8000
+expect attr 01
+
+set 11 0x0101 0x0800 02
+expect result 9
+set 11 0x0101 0x0800 01
+expect result 0

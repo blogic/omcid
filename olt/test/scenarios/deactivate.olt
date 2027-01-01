@@ -1,0 +1,9 @@
+# A Deactivate_ONU-ID takes the ONU to O1. It is enabled and lit, so it
+# answers the next grant and activates again under the same ONU-ID. The
+# OMCC is back once the daemon keyed it.
+olt deactivate
+expect onu ranging
+expect onu keyed
+wait 300
+get 2 0 0x8000
+expect result 0

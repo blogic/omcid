@@ -1,0 +1,19 @@
+# omcid serves an 802.1p mapper of TP type 0 (bridging mapping) or 1 (a
+# PPTP Ethernet UNI), ITU-T G.988 clause 9.3.10.
+# A create of a higher TP type answers result 3, parameter error. It
+# leaves no instance. A Set of one fails the attribute with result 9.
+create 130 7 0101 ffff ffff ffff ffff ffff ffff ffff ffff 01 00 07
+expect result 3
+get 130 7 0x8000
+expect result 5
+
+create 130 7 0101 ffff ffff ffff ffff ffff ffff ffff ffff 01 00 01
+expect result 0
+get 130 7 0x0008
+expect attr 01
+set 130 7 0x0008 02
+expect result 9
+get 130 7 0x0008
+expect attr 01
+set 130 7 0x0008 00
+expect result 0

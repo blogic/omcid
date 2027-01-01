@@ -1,0 +1,18 @@
+# An attribute of the MAC bridge port filter pre-assign table is 0
+# (forward) or 1 (filter), ITU-T G.988 clause 9.3.7. A Set of another
+# value answers result 9 with the attribute in the execution mask. The
+# legal values of the same Set are written.
+create 45 1 00 01 00 8000 1400 0200 0f00 00 00 0000012c
+expect result 0
+create 47 0x0101 0001 01 01 0101 00 0000 0000 0000 0000
+expect result 0
+set 79 0x0101 0x8000 02
+expect result 9
+expect attr 8000
+set 79 0x0101 0xe040 01 ff 01 02
+expect result 9
+expect attr 4040
+get 79 0x0101 0xe040
+expect attr 01 00 01 00
+set 79 0x0101 0xffc0 01 01 01 01 01 01 01 01 01 01
+expect result 0

@@ -1,0 +1,83 @@
+# The ONU denies a Set that makes the ranges of two rows of an access control
+# list overlap (ITU-T G.988 clause 9.3.27). Two rows overlap when one
+# downstream frame can match both: the GEM port-ID, the VLAN ID, the source
+# address and the group address.
+create 309 1 03 00 01 0000 00 00000000 00 00000000 00000000 00000000 000000
+expect result 0
+set 309 1 0x0200 4001 0fff 0064 00000000 e0010100 e00101ff 00000000 0000
+expect result 0
+
+# the same range, a part of it, a range around it, one shared address
+set 309 1 0x0200 4002 0fff 0064 00000000 e0010100 e00101ff 00000000 0000
+expect result 9
+expect attr 0200
+set 309 1 0x0200 4002 0fff 0064 00000000 e0010110 e0010110 00000000 0000
+expect result 9
+set 309 1 0x0200 4002 0fff 0064 00000000 e0000001 efffffff 00000000 0000
+expect result 9
+set 309 1 0x0200 4002 0fff 0064 00000000 e00101ff e00102ff 00000000 0000
+expect result 9
+get 309 1 0x0200
+expect attr 00000018
+
+# a VLAN ID field that takes the VID 100 as well, a source address
+set 309 1 0x0200 4002 0fff ffff 00000000 e0010110 e0010110 00000000 0000
+expect result 9
+set 309 1 0x0200 4002 0fff 1001 00000000 e0010110 e0010110 00000000 0000
+expect result 9
+set 309 1 0x0200 4002 0fff 0064 0a000001 e0010110 e0010110 00000000 0000
+expect result 9
+
+# A rewrite of the same row takes, also with a range that shares addresses
+# with the old one.
+set 309 1 0x0200 4001 0fff 0064 00000000 e0010100 e00101ff 00000000 0000
+expect result 0
+set 309 1 0x0200 4001 0fff 0064 00000000 e0010180 e00102ff 00000000 0000
+expect result 0
+set 309 1 0x0200 4001 0fff 0064 00000000 e0010100 e00101ff 00000000 0000
+expect result 0
+
+# the next range, another GEM port, another VID, untagged frames
+set 309 1 0x0200 4002 0fff 0064 00000000 e0010200 e00102ff 00000000 0000
+expect result 0
+set 309 1 0x0200 4003 0ffe 0064 00000000 e0010100 e00101ff 00000000 0000
+expect result 0
+set 309 1 0x0200 4004 0fff 0065 00000000 e0010100 e00101ff 00000000 0000
+expect result 0
+set 309 1 0x0200 4005 0fff 0000 00000000 e0010100 e00101ff 00000000 0000
+expect result 0
+
+# Two source addresses keep two rows apart.
+set 309 1 0x0200 4006 0fff 0066 0a000001 e0010100 e00101ff 00000000 0000
+expect result 0
+set 309 1 0x0200 4007 0fff 0066 0a000002 e0010100 e00101ff 00000000 0000
+expect result 0
+
+# The static list is a table of its own.
+set 309 1 0x0100 4001 0fff 0064 00000000 e0010100 e00101ff 00000000 0000
+expect result 0
+set 309 1 0x0100 4002 0fff 0064 00000000 e0010100 e00101ff 00000000 0000
+expect result 9
+expect attr 0100
+
+# A range is free after the delete of its row.
+set 309 1 0x0200 8001 0000 0000 00000000 00000000 00000000 00000000 0000
+expect result 0
+set 309 1 0x0200 4008 0fff 0064 00000000 e0010100 e00101ff 00000000 0000
+expect result 0
+
+# Row part 2 holds the leading bytes of IPv6 group addresses. ff0e::1:0 to
+# ff0e::1:ff stands twice when the second row gets them.
+create 309 2 11 00 01 0000 00 00000000 00 00000000 00000000 00000000 000000
+expect result 0
+set 309 2 0x0200 5001 ff0e00000000000000000000 00000000000000000000
+expect result 0
+set 309 2 0x0200 4001 0fff ffff 00000000 00010000 000100ff 00000000 0000
+expect result 0
+set 309 2 0x0200 4002 0fff ffff 00000000 00010000 000100ff 00000000 0000
+expect result 0
+set 309 2 0x0200 5002 ff0e00000000000000000000 00000000000000000000
+expect result 9
+expect attr 0200
+set 309 2 0x0200 5002 ff0e00000000000000000001 00000000000000000000
+expect result 0

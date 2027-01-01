@@ -1,0 +1,10 @@
+# A Reboot_ONU of depth 0 is an OMCI MIB reset request. It reaches omcid
+# as the mib-reset-req event of the kernel and omcid resets the MIB as it
+# does for the OMCI message: the MIB data sync set before is gone.
+set 2 0 0x8000 05
+expect result 0
+olt reboot 0 0
+wait 500
+get 2 0 0x8000
+expect result 0
+expect attr 00

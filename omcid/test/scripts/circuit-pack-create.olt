@@ -1,0 +1,7 @@
+# A circuit pack (ME 6) is created by the OLT only with plug-and-play
+# (ITU-T G.988 clause 9.1.6). The ONU has integrated interfaces, so a
+# create answers result 2 (not supported) and leaves no instance.
+create 6 0x0107 2f 00
+expect result 2
+get 6 0x0107 0x8000
+expect result 5

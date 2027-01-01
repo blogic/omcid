@@ -1,0 +1,25 @@
+# Nothing fills the UNI counter of a GEM port network CTP (attribute 6),
+# nor the PPTP counter and the operational state of a GEM interworking TP
+# and of a multicast GEM interworking TP (attributes 5 and 6). All are
+# read-only and optional (ITU-T G.988 clauses 9.2.3, 9.2.4 and 9.2.5).
+# They are not supported: a Get answers result 9 and does not return them.
+create 268 1 0400 8000 03 8007 0000 0000 0000 00
+expect result 0
+get 268 1 0x0400
+expect result 9
+get 268 1 0x8000
+expect result 0
+expect attr 0400
+
+create 266 1 0001 01 0000 0000 0000 00
+expect result 0
+get 266 1 0x0c00
+expect result 9
+get 266 1 0x8000
+expect result 0
+expect attr 0001
+
+create 281 2 0001 00 0000 0000 0000 00
+expect result 0
+get 281 2 0x0c00
+expect result 9

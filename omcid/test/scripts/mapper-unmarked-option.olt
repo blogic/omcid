@@ -1,0 +1,22 @@
+# The unmarked frame option of the 802.1p mapper service profile is 0
+# (derive the priority from the DSCP) or 1 (use the default P-bit), ITU-T
+# G.988 clause 9.3.10.
+#
+# A create with another value answers result 3 with attribute 10 in the
+# execution mask and leaves no instance.
+rx 7001440a00820007 ffffffffffffffffffffffffffffffffffff0200000000000000000000000000 00000028
+tx 7001240a00820007 0300400000000000000000000000000000000000000000000000000000000000 00000028
+get 130 7 0x8000
+expect result 5
+
+create 130 7 ffff ffff ffff ffff ffff ffff ffff ffff ffff 01 00 00
+expect result 0
+
+# A Set of one answers result 9 and keeps the stored option.
+set 130 7 0x0040 02
+expect result 9
+expect attr 0040
+get 130 7 0x0040
+expect attr 01
+set 130 7 0x0040 00
+expect result 0

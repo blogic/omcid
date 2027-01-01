@@ -1,0 +1,21 @@
+# The ONU monitors no battery, so it denies an attempt to enable the
+# battery monitoring (ITU-T G.988 clause I.2.6.1): a Set of the battery
+# backup attribute to true answers result 9 with the attribute in the
+# execution mask.
+set 256 0 0x0400 01
+expect result 9
+expect attr 0400
+get 256 0 0x0400
+expect attr 00
+set 256 0 0x0400 00
+expect result 0
+
+# The credentials status takes 0 to 4; other values are reserved (clause
+# 9.1.1).
+set 256 0 0x0010 05
+expect result 9
+expect attr 0010
+set 256 0 0x0010 04
+expect result 0
+get 256 0 0x0010
+expect attr 04

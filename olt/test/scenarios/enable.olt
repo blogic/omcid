@@ -1,0 +1,8 @@
+# A Disable_Serial_Number that allows the ONU again takes it from O7 to O1,
+# from where it activates again.
+olt enable
+expect onu ranging
+expect onu keyed
+wait 300
+get 2 0 0x8000
+expect result 0

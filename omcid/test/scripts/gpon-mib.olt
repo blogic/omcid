@@ -1,0 +1,59 @@
+# The MIB of a G-PON ONU with a VEIP and no Ethernet UNI, as olt-sim seeds
+# it for a script named gpon-*: mode 0 of dev-get, no subscriber port. The
+# classes of the XG-PON TC layer and the enhanced security control are not
+# part of it.
+mib_reset
+expect result 0
+mib_upload
+
+# ONU2-G: OMCC version 0xA4
+get 257 0 0x4000
+expect result 0
+expect attr a4
+# 128 GEM ports: olt-sim reports 256, the model holds 128
+get 257 0 0x0080
+expect result 0
+expect attr 0080
+# ONU-G: the PON-ID maintenance of ITU-T G.984.3 Annex C, not Annex D
+get 256 0 0x0008
+expect result 0
+expect attr 0001
+# circuit pack of the PON slot: type 248, GPON
+get 6 0x0180 0x8000
+expect result 0
+expect attr f8
+
+# the VEIP and its circuit pack are there, the Ethernet slot is not
+get 329 0x0201 0x8000
+expect result 0
+get 6 0x0102 0x8000
+expect result 0
+expect attr 30
+get 6 0x0101 0x8000
+expect result 5
+get 11 0x0101 0x8000
+expect result 5
+
+# enhanced security control: an unknown managed entity
+get 332 0 0x8000
+expect result 4
+# XG-PON TC, downstream management, upstream management and enhanced FEC PM
+create 344 0x8001 0000
+expect result 4
+create 345 0x8001 0000
+expect result 4
+create 346 0x8001 0000
+expect result 4
+create 453 0x8001 0000
+expect result 4
+# the FEC PM of clause 9.2.9 serves G-PON
+create 312 0x8001 0000
+expect result 0
+
+# GEM port network CTP 1: port 100, T-CONT 0x8001, bidirectional, no key
+# ring. The encryption state is 0: the OLT turns encryption on by PLOAM.
+create 268 1 0064 8001 03 8000 0000 0000 0000 00
+expect result 0
+get 268 1 0x0100
+expect result 0
+expect attr 00

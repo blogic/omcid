@@ -1,0 +1,16 @@
+# No code reads the bridged or IP indication of a PPTP Ethernet UNI,
+# attribute 11, which is optional (ITU-T G.988 clause 9.5.1). It is not
+# supported: a Set answers result 9 with its bit in the optional-attribute
+# mask, a Get answers result 9 and does not return it.
+rx 7001480a000b0101 0020010000000000000000000000000000000000000000000000000000000000 00000028
+tx 7001280a000b0101 0900200000000000000000000000000000000000000000000000000000000000 00000028
+get 11 0x0101 0x0020
+expect result 9
+expect attr .................................................. 00200000
+
+# The same indication of a circuit pack, attribute 8, is optional too
+# (clause 9.1.6) and has no reader.
+rx 7002480a00060101 0100010000000000000000000000000000000000000000000000000000000000 00000028
+tx 7002280a00060101 0901000000000000000000000000000000000000000000000000000000000000 00000028
+get 6 0x0101 0x0100
+expect result 9
