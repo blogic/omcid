@@ -2,7 +2,7 @@
 # GEM port through a GEM interworking TP into a MAC bridge with the VEIP.
 # The GEM port becomes the 802.1p mapper of the PON data interface, so the
 # interface carries its traffic on every P-bit. Over the wire this is the
-# service the traffic test of the pon_hwsim suite rides.
+# service that the pon_hwsim test veip-traffic uses.
 
 # T-CONT 0x8001 gets alloc-id 1024
 set 262 0x8001 0x8000 0400

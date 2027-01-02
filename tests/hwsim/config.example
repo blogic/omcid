@@ -1,0 +1,26 @@
+# Copy this file to "config" and edit the copy. Git ignores the copy.
+
+TARGETS="x86_64 mips arm64"
+
+LINUX_REPO=https://github.com/blogic/linux.git
+LINUX_REF=main
+
+PON_TOOL_REPO=https://github.com/blogic/pon-tool.git
+PON_TOOL_REF=main
+
+OPENWRT_RELEASE=25.12.6
+OPENWRT_URL=https://downloads.openwrt.org/releases/$OPENWRT_RELEASE
+
+LIBUBOX_REPO=https://git.openwrt.org/project/libubox.git
+LIBUBOX_REF=7dd127841e82eb1cfb61185da37dde7b9bd9ba6d
+LIBNL_TINY_REPO=https://git.openwrt.org/project/libnl-tiny.git
+LIBNL_TINY_REF=40493a655d8caa2ccf5206dde1e733abe2920432
+UBUS_REPO=https://git.openwrt.org/project/ubus.git
+UBUS_REF=24864e7840b3a02a9ef76284a373f6b2f00b8a9b
+UCI_REPO=https://git.openwrt.org/project/uci.git
+UCI_REF=66127cd76c5d0bd46d5a90302cc6110f53a4e2f8
+UDEBUG_REPO=https://git.openwrt.org/project/udebug.git
+UDEBUG_REF=875e1a7af6ca9d86524d18169c3a79f4a1920053
+
+JSON_C_URL=https://s3.amazonaws.com/json-c_releases/releases/json-c-0.18-nodoc.tar.gz
+JSON_C_SHA256=602cdefc1d2aab8318fc0814b7ce7d59e72514d4276ca3eff92f35f86cf1c160

@@ -67,33 +67,13 @@ cmake -DOLT_HOST=ON . && make && ctest
 needs libubox. `test-ploam` checks the layouts of the PLOAM messages the
 daemon builds and reads against ITU-T G.9807.1 Tables C.11.4 to C.11.27.
 
-## The pon_hwsim suite
+## The pon_hwsim tests
 
-`test/hwsim-suite.sh PREFIX OUT OLT_SIM` runs, as root on a kernel that
-holds `pon_hwsim` (a virtme-ng guest, for example), the whole stack
-together: two simulated ONUs, `pon-olt` on their wires with a TAP uplink,
-`ubusd` and the real `omcid` on the first ONU. `PREFIX` holds the host
-builds of `pon-olt`, `omcid`, `ubusd`, `pon`, `ubus` and `uci`, with the
-helpers of libomci-backend under `PREFIX/libexec/omci`; `OLT_SIM` is the
-`olt-sim` of a host build of omcid. The suite then checks:
+The tests in `../tests/hwsim/` boot a virtual machine with a kernel that holds
+`pon_hwsim` and run `pon-olt` there, alone and against the real `omcid`.
+`../tests/hwsim/README.md` is the setup guide and `../tests/hwsim/TESTPLAN.md`
+describes each test.
 
-- the activation of the ONU under omcid: O5, the alloc-ids, the key
-  exchange, the OMCC up, the notifications of omcid reaching the OLT;
-- the OMCI scripts of `omcid/test/scripts` that need no fake of the host
-  build, each after a MIB reset, over the wire against the real daemon:
-  `olt-sim -S SOCKET -u SERIAL -r SCRIPT`;
-- a VEIP service (`veip-service.olt`): the T-CONT, the GEM port and the
-  mapper rules in the kernel, the carrier of `pon0`, a ping each way
-  through the GEM relay and the TAP, the GEM port counters;
-- the PLOAM scenarios of `test/scenarios/`: a dark fibre and the light
-  back (O1 with the lods alarm, the OMCC down, O5 again under the same
-  ONU-ID, the objects outlive the link), `deactivate`, `disable` to O7
-  with the disabled state omcid stores and `enable` back, a reboot
-  request of depth 0 (omcid resets the MIB) and of depth 1 (logged), one
-  more key exchange;
-- the module unloads and the kernel log holds no warning.
-
-Every check prints `ok` or `FAIL`; the exit code is the number of
-failures. The scenario scripts use the wire-only commands of `olt-sim`:
-`olt COMMAND` runs a PLOAM command of the daemon for the ONU and `expect
-onu STEP` waits for an activation step.
+The scenario scripts in `../tests/hwsim/scenarios/` use the wire-only commands
+of `olt-sim`: `olt COMMAND` runs a PLOAM command of the daemon for the ONU and
+`expect onu STEP` waits for an activation step.

@@ -1199,7 +1199,7 @@ milliseconds (2000) for its response. `optics`, `encrypted`, `link`,
 `alloc` and `download` fake the host build and are refused over the wire; `olt
 COMMAND` and `expect onu STEP` exist over the wire only. `-r` sends a MIB
 reset before the script, since a real ONU keeps its MIB between scripts.
-The pon_hwsim suite of `../olt/test/` runs the scripts this way.
+The pon_hwsim tests (`../tests/hwsim/`) run the scripts this way.
 
 `olt-sim` plays the OLT against the core, the seeded MIB and the class
 hooks. A script has these lines:

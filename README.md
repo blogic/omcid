@@ -16,3 +16,6 @@ Each part has its own `CMakeLists.txt` and `README.md`. The daemon links
 libpon from the pon-tool repository, libomci-apply and libomci-backend.
 The host tests of each part build with the `*_HOST` option named in its
 `CMakeLists.txt` and run with `ctest`.
+
+`olt/` is `pon-olt`, the OLT of the simulated PON, and `tests/hwsim/` runs the
+daemon against it in a virtual machine (`tests/hwsim/README.md`).

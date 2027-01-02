@@ -1,5 +1,5 @@
 # A Disable_Serial_Number that denies the ONU takes it to O7, the
-# emergency stop. The ONU stays silent there: the suite checks the state
+# emergency stop. The ONU stays silent there: the test checks the state
 # of the kernel and the disabled state omcid stored before it enables the
 # ONU again.
 olt disable

@@ -1,0 +1,7 @@
+# A Reboot_ONU of depth 1 is a reboot request. omcid runs the reboot helper
+# of the platform. The helper of the tests only records its arguments, so
+# the ONU stays in O5 and answers.
+olt reboot 1 0
+wait 500
+get 2 0 0x8000
+expect result 0
